@@ -72,7 +72,7 @@ Without Style Settings, Arcadia uses sensible defaults (Granite dark, Marble lig
 
 ### Requirements
 
-- **Obsidian** 0.16.0 or higher
+- **Obsidian** 1.13.0 or higher
 - **[Style Settings plugin](https://github.com/mgmeyers/obsidian-style-settings)** (optional, strongly recommended for customization)
 
 ---
@@ -368,7 +368,7 @@ No, but it is strongly recommended. Without it you get the Granite (dark) and Ma
 Yes, by editing `theme.css`. Each scheme defines about 20 CSS custom properties in RGB triplet format; copy an existing scheme block as a starting point.
 
 **How do I report a bug or request a feature?**
-Open an issue on [GitHub](https://github.com/Arcadia-Studio/obsidian-arcadia-theme/issues) using the Bug Report or Feature Request template. Include your Obsidian version, OS, and steps to reproduce.
+Open an issue on [GitHub](https://github.com/PeterCarterSr/Obsidian-Theme/issues) using the Bug Report or Feature Request template. Include your Obsidian version, OS, and steps to reproduce.
 
 ---
 
@@ -407,7 +407,18 @@ If Arcadia is useful in your daily work, you can support development here:
 
 ## Changelog
 
-### Version 2.1.1 (Current)
+### Version 2.1.3 (Current)
+- Crownwell: note text and the file explorer are readable again (a tab-bar rule had turned every element inside panes gold on white); black tab-bar surfaces no longer leak into callouts, code blocks and tables
+- Crownwell: links and accent text use a deeper antique gold (#8B6914) that meets WCAG AA on white
+- Paper styles, page tints, Cards view and Image Grid now work in Reading view when applied through `cssclasses` (previously only in the editor or via Style Settings)
+- Dark-mode page tints now show in Reading view
+- Folder hover highlight in the file explorer works again with Obsidian 1.x markup
+- Accent color override no longer adds a stray `none` class when unset
+
+### Version 2.1.2
+- `--callout-color` updated for Obsidian 1.13+, which now expects a full color value; minimum Obsidian version raised to 1.13.0
+
+### Version 2.1.1
 - Removed remote font loading (the Google Fonts and jsDelivr `@import` lines) to comply with Obsidian developer policies; all font options now resolve from locally installed fonts with safe fallback stacks
 - Fixed a malformed CSS comment that closed early and caused the entire base variable block to be discarded by the CSS parser
 - Light mode completeness: palette, status, and surface colors are now defined for all light schemes (close buttons, quick switcher hotkeys, and error states were previously unreadable or unstyled in light mode)

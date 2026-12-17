@@ -7,9 +7,9 @@
 
    Author: Peter J. Carter
    Website: https://theologyinfocus.org
-   Version: 2.1.1
-   Last Updated: 2026-06-10
-   Minimum Obsidian Version: 0.16.0
+   Version: 2.1.3
+   Last Updated: 2026-12-17
+   Minimum Obsidian Version: 1.13.0
 
    FEATURES:
    - 16 Dark themes + 18 Light themes (including NY Times, Wikipedia & Genealogy collection)
@@ -401,7 +401,6 @@ settings:
     description: Replace the scheme's built-in accent with a fixed color
     type: class-select
     allowEmpty: true
-    default: none
     options:
       - label: Indigo
         value: ctp-theme-indigo
@@ -907,7 +906,7 @@ settings:
 }
 
 /* Folder hover and active highlight */
-.tree-item-self.is-clickable:hover .nav-folder-title .nav-folder-title-content,
+.nav-folder-title.is-clickable:hover .nav-folder-title-content,
 .nav-folder-title.is-active .nav-folder-title-content {
     color: rgb(var(--arcadia-nav-active-color)) !important;
 }
@@ -925,7 +924,8 @@ settings:
 /* Generic reading panel rule - uses per-scheme --ctp-base and --ctp-text */
 .theme-dark .markdown-preview-view,
 .theme-dark .cm-s-obsidian {
-    background-color: rgb(var(--ctp-base)) !important;
+    /* No !important: lets paper tints and cssclass snippets set the page color */
+    background-color: rgb(var(--ctp-base));
     color: rgb(var(--ctp-text)) !important;
 }
 
@@ -1909,11 +1909,13 @@ settings:
     /* Navigation sidebar colors */
     --arcadia-nav-folder-color: 61, 68, 73;
     --arcadia-nav-file-color: 90, 98, 104;
-    --arcadia-nav-active-color: 201, 162, 39;
+    --arcadia-nav-active-color: 139, 105, 20;
 
-    /* Crownwell gold for links and accents */
-    --ctp-accent: 201, 162, 39;      /* Antique gold #C9A227 */
-    --ctp-accent-hover: 184, 134, 11; /* Darker gold #B8860B */
+    /* Crownwell gold for links and accents. Deepened from #C9A227 (2.4:1 on
+       white) so text links and accent text meet WCAG AA; the brighter gold
+       stays on rules, borders and the black chrome. */
+    --ctp-accent: 139, 105, 20;      /* Deep antique gold #8B6914, 5.1:1 */
+    --ctp-accent-hover: 116, 89, 10; /* Darker gold #74590A, 6.6:1 */
 }
 
 /* Crownwell typography - elegant Cormorant Garamond */
@@ -1992,7 +1994,7 @@ settings:
 /* Crownwell-style links - gold with no underline */
 .theme-light.ctp-crownwell a.internal-link,
 .theme-light.ctp-crownwell a.external-link {
-    color: #C9A227 !important;
+    color: #8B6914 !important;
     text-decoration: none;
     border-bottom: 1px solid transparent;
     transition: border-color 0.2s ease;
@@ -2000,7 +2002,7 @@ settings:
 
 .theme-light.ctp-crownwell a.internal-link:hover,
 .theme-light.ctp-crownwell a.external-link:hover {
-    color: #B8860B !important;
+    color: #74590A !important;
     border-bottom: 1px solid #C9A227;
 }
 
@@ -2128,10 +2130,12 @@ settings:
     --text-normal: #C9A227 !important;
 }
 
-/* FORCE ALL TEXT IN TAB AREA TO BE GOLD */
+/* Gold text in the tab bar and view header only. (Previously also matched
+   every element inside .workspace-tabs, which turned note text and the file
+   explorer gold-on-white at about 2.4:1 contrast.) */
 .theme-light.ctp-crownwell .workspace-tab-header *,
 .theme-light.ctp-crownwell .workspace-tab-header-container *,
-.theme-light.ctp-crownwell .workspace-tabs * {
+.theme-light.ctp-crownwell .view-header * {
     color: #C9A227 !important;
 }
 
@@ -2375,13 +2379,10 @@ settings:
     --header-height: 40px;
 }
 
-/* FORCE BLACK for all workspace-tabs areas in Crownwell */
-.theme-light.ctp-crownwell .workspace-tabs,
-.theme-light.ctp-crownwell .workspace-tabs *,
+/* Black palette for the tab bar only; scoping this to .workspace-tabs leaked
+   black surfaces into callouts, code blocks and tables inside notes */
 .theme-light.ctp-crownwell .workspace-tab-header-container,
-.theme-light.ctp-crownwell .workspace-tab-header-container *,
-.theme-light.ctp-crownwell .mod-root .workspace-tabs,
-.theme-light.ctp-crownwell .mod-root .workspace-tabs * {
+.theme-light.ctp-crownwell .workspace-tab-header-container * {
     --ctp-mantle: 0, 0, 0 !important;
     --ctp-crust: 0, 0, 0 !important;
     --ctp-base: 0, 0, 0 !important;
@@ -4759,7 +4760,8 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 
 /* Base cards layout */
 .cards .dataview.table-view-table,
-.cards .markdown-preview-view table:not(.dataview) {
+.cards .markdown-preview-view table:not(.dataview),
+.markdown-preview-view.cards table:not(.dataview) {
     display: grid;
     gap: 1rem;
     border: none;
@@ -4772,13 +4774,15 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 
 /* Hide table header in card view */
 .cards .dataview.table-view-table thead,
-.cards .markdown-preview-view table:not(.dataview) thead {
+.cards .markdown-preview-view table:not(.dataview) thead,
+.markdown-preview-view.cards table:not(.dataview) thead {
     display: none;
 }
 
 /* Card styling */
 .cards .dataview.table-view-table tbody tr,
-.cards .markdown-preview-view table:not(.dataview) tbody tr {
+.cards .markdown-preview-view table:not(.dataview) tbody tr,
+.markdown-preview-view.cards table:not(.dataview) tbody tr {
     display: flex;
     flex-direction: column;
     background: rgba(var(--ctp-mantle), 0.5);
@@ -4789,7 +4793,8 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 }
 
 .cards .dataview.table-view-table tbody tr:hover,
-.cards .markdown-preview-view table:not(.dataview) tbody tr:hover {
+.cards .markdown-preview-view table:not(.dataview) tbody tr:hover,
+.markdown-preview-view.cards table:not(.dataview) tbody tr:hover {
     border-color: rgba(var(--ctp-accent), 0.3);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     transform: translateY(-2px);
@@ -4797,7 +4802,8 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 
 /* Card cells */
 .cards .dataview.table-view-table tbody td,
-.cards .markdown-preview-view table:not(.dataview) tbody td {
+.cards .markdown-preview-view table:not(.dataview) tbody td,
+.markdown-preview-view.cards table:not(.dataview) tbody td {
     display: block;
     padding: 0.25rem 0;
     border: none;
@@ -4805,7 +4811,8 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 }
 
 .cards .dataview.table-view-table tbody td:first-child,
-.cards .markdown-preview-view table:not(.dataview) tbody td:first-child {
+.cards .markdown-preview-view table:not(.dataview) tbody td:first-child,
+.markdown-preview-view.cards table:not(.dataview) tbody td:first-child {
     font-weight: 600;
     font-size: 1.1em;
     margin-bottom: 0.5rem;
@@ -4908,6 +4915,7 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 
 /* Image grid - consecutive images become columns */
 .img-grid .markdown-preview-view p:has(img),
+.markdown-preview-view.img-grid p:has(img),
 .img-grid .cm-line:has(img) {
     display: flex;
     flex-wrap: wrap;
@@ -4916,6 +4924,7 @@ li[data-task="I"] > p > input[type="checkbox"]:checked {
 }
 
 .img-grid .markdown-preview-view p img,
+.markdown-preview-view.img-grid p img,
 .img-grid .cm-line img {
     flex: 1 1 200px;
     max-width: calc(50% - 0.5rem);
@@ -6506,11 +6515,17 @@ iframe[src*="vimeo"] {
 
 /* ====== Base Paper Style ====== */
 .paper-lined .markdown-preview-view,
+.markdown-preview-view.paper-lined,
 .paper-grid .markdown-preview-view,
+.markdown-preview-view.paper-grid,
 .paper-dot .markdown-preview-view,
+.markdown-preview-view.paper-dot,
 .paper-graph .markdown-preview-view,
+.markdown-preview-view.paper-graph,
 .paper-legal .markdown-preview-view,
+.markdown-preview-view.paper-legal,
 .paper-cornell .markdown-preview-view,
+.markdown-preview-view.paper-cornell,
 .paper-lined .cm-content,
 .paper-grid .cm-content,
 .paper-dot .cm-content,
@@ -6523,6 +6538,7 @@ iframe[src*="vimeo"] {
 
 /* ====== College Ruled Lines ====== */
 .paper-lined .markdown-preview-view,
+.markdown-preview-view.paper-lined,
 .paper-lined .cm-content {
     background-image:
         linear-gradient(transparent 0px, transparent 27px, rgba(var(--ctp-accent), 0.3) 27px, rgba(var(--ctp-accent), 0.3) 28px),
@@ -6534,6 +6550,7 @@ iframe[src*="vimeo"] {
 
 /* Lined paper - subtle version */
 .paper-lined-subtle .markdown-preview-view,
+.markdown-preview-view.paper-lined-subtle,
 .paper-lined-subtle .cm-content {
     background-image:
         linear-gradient(transparent 0px, transparent 27px, rgba(var(--ctp-text), 0.08) 27px, rgba(var(--ctp-text), 0.08) 28px);
@@ -6543,6 +6560,7 @@ iframe[src*="vimeo"] {
 
 /* ====== Square Grid Paper ====== */
 .paper-grid .markdown-preview-view,
+.markdown-preview-view.paper-grid,
 .paper-grid .cm-content {
     background-image:
         linear-gradient(rgba(var(--ctp-accent), 0.15) 1px, transparent 1px),
@@ -6552,6 +6570,7 @@ iframe[src*="vimeo"] {
 
 /* Grid paper - small squares */
 .paper-grid-sm .markdown-preview-view,
+.markdown-preview-view.paper-grid-sm,
 .paper-grid-sm .cm-content {
     background-image:
         linear-gradient(rgba(var(--ctp-accent), 0.12) 1px, transparent 1px),
@@ -6561,6 +6580,7 @@ iframe[src*="vimeo"] {
 
 /* Grid paper - large squares */
 .paper-grid-lg .markdown-preview-view,
+.markdown-preview-view.paper-grid-lg,
 .paper-grid-lg .cm-content {
     background-image:
         linear-gradient(rgba(var(--ctp-accent), 0.18) 1px, transparent 1px),
@@ -6570,6 +6590,7 @@ iframe[src*="vimeo"] {
 
 /* ====== Dot Grid Paper (Bullet Journal) ====== */
 .paper-dot .markdown-preview-view,
+.markdown-preview-view.paper-dot,
 .paper-dot .cm-content {
     background-image: radial-gradient(circle, rgba(var(--ctp-text), 0.25) 1px, transparent 1px);
     background-size: 20px 20px;
@@ -6577,6 +6598,7 @@ iframe[src*="vimeo"] {
 
 /* Dot grid - wider spacing */
 .paper-dot-wide .markdown-preview-view,
+.markdown-preview-view.paper-dot-wide,
 .paper-dot-wide .cm-content {
     background-image: radial-gradient(circle, rgba(var(--ctp-text), 0.25) 1.5px, transparent 1.5px);
     background-size: 28px 28px;
@@ -6584,6 +6606,7 @@ iframe[src*="vimeo"] {
 
 /* ====== Engineering Graph Paper ====== */
 .paper-graph .markdown-preview-view,
+.markdown-preview-view.paper-graph,
 .paper-graph .cm-content {
     background-image:
         /* Major grid lines */
@@ -6597,6 +6620,7 @@ iframe[src*="vimeo"] {
 
 /* ====== Legal Pad (Yellow Lined) ====== */
 .paper-legal .markdown-preview-view,
+.markdown-preview-view.paper-legal,
 .paper-legal .cm-content {
     background-color: #fffde7 !important;
     background-image:
@@ -6609,14 +6633,17 @@ iframe[src*="vimeo"] {
 
 /* Legal pad text color adjustment for readability */
 .paper-legal .markdown-preview-view,
+.markdown-preview-view.paper-legal,
 .paper-legal .cm-content,
 .paper-legal .markdown-preview-view p,
+.markdown-preview-view.paper-legal p,
 .paper-legal .cm-line {
     color: #1a1a1a !important;
 }
 
 /* ====== Cornell Notes Format ====== */
 .paper-cornell .markdown-preview-view,
+.markdown-preview-view.paper-cornell,
 .paper-cornell .cm-content {
     background-image:
         /* Horizontal line at top for title */
@@ -6634,7 +6661,8 @@ iframe[src*="vimeo"] {
 }
 
 /* Cornell labels */
-.paper-cornell .markdown-preview-view::before {
+.paper-cornell .markdown-preview-view::before,
+.markdown-preview-view.paper-cornell::before {
     content: "Notes";
     position: absolute;
     top: 20px;
@@ -6647,6 +6675,7 @@ iframe[src*="vimeo"] {
 
 /* ====== Isometric Grid ====== */
 .paper-iso .markdown-preview-view,
+.markdown-preview-view.paper-iso,
 .paper-iso .cm-content {
     background-image:
         linear-gradient(30deg, rgba(var(--ctp-accent), 0.1) 12%, transparent 12.5%, transparent 87%, rgba(var(--ctp-accent), 0.1) 87.5%, rgba(var(--ctp-accent), 0.1)),
@@ -6661,6 +6690,7 @@ iframe[src*="vimeo"] {
 
 /* ====== Music Staff Paper ====== */
 .paper-music .markdown-preview-view,
+.markdown-preview-view.paper-music,
 .paper-music .cm-content {
     background-image:
         repeating-linear-gradient(
@@ -6692,40 +6722,52 @@ iframe[src*="vimeo"] {
 
 /* ====== Page Tint Colors (OneNote-style) ====== */
 .paper-cream .markdown-preview-view,
+.markdown-preview-view.paper-cream,
 .paper-cream .cm-content { background-color: rgba(255, 253, 240, 0.5); }
 
 .paper-blue .markdown-preview-view,
+.markdown-preview-view.paper-blue,
 .paper-blue .cm-content { background-color: rgba(240, 248, 255, 0.5); }
 
 .paper-green .markdown-preview-view,
+.markdown-preview-view.paper-green,
 .paper-green .cm-content { background-color: rgba(240, 255, 244, 0.5); }
 
 .paper-pink .markdown-preview-view,
+.markdown-preview-view.paper-pink,
 .paper-pink .cm-content { background-color: rgba(255, 245, 250, 0.5); }
 
 .paper-yellow .markdown-preview-view,
+.markdown-preview-view.paper-yellow,
 .paper-yellow .cm-content { background-color: rgba(255, 255, 240, 0.5); }
 
 .paper-lavender .markdown-preview-view,
+.markdown-preview-view.paper-lavender,
 .paper-lavender .cm-content { background-color: rgba(248, 245, 255, 0.5); }
 
 /* Dark mode page tints */
 .theme-dark .paper-cream .markdown-preview-view,
+.theme-dark .markdown-preview-view.paper-cream,
 .theme-dark .paper-cream .cm-content { background-color: rgba(45, 42, 35, 0.5); }
 
 .theme-dark .paper-blue .markdown-preview-view,
+.theme-dark .markdown-preview-view.paper-blue,
 .theme-dark .paper-blue .cm-content { background-color: rgba(35, 42, 50, 0.5); }
 
 .theme-dark .paper-green .markdown-preview-view,
+.theme-dark .markdown-preview-view.paper-green,
 .theme-dark .paper-green .cm-content { background-color: rgba(35, 45, 38, 0.5); }
 
 .theme-dark .paper-pink .markdown-preview-view,
+.theme-dark .markdown-preview-view.paper-pink,
 .theme-dark .paper-pink .cm-content { background-color: rgba(48, 38, 42, 0.5); }
 
 .theme-dark .paper-yellow .markdown-preview-view,
+.theme-dark .markdown-preview-view.paper-yellow,
 .theme-dark .paper-yellow .cm-content { background-color: rgba(48, 46, 35, 0.5); }
 
 .theme-dark .paper-lavender .markdown-preview-view,
+.theme-dark .markdown-preview-view.paper-lavender,
 .theme-dark .paper-lavender .cm-content { background-color: rgba(42, 38, 50, 0.5); }
 
 
